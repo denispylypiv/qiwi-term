@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Монетка — домашній термінал</title>
+<style>*{box-sizing:border-box;margin:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+body{font:700 2.3vmin/1.3 Tahoma,Verdana,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 35%,#8b3fd1,#4a1580 45%,#1d0636);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body::after{content:"";position:fixed;inset:0 -20% 62% -20%;border-radius:0 0 50% 50%;background:linear-gradient(#ffffff30,#ffffff08);pointer-events:none}
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:2vmin;padding:1.2vmin 2vmin;color:#3b1260;background:linear-gradient(#fff,#fff6e4 55%,#f1dfc0);border-bottom:1.4vmin solid #e0246f;box-shadow:0 .5vmin 0 #b5e61d,0 1.6vmin 2vmin #0008;position:relative;z-index:1}
+header b{font:900 5.4vmin "Arial Black",Arial,sans-serif;text-shadow:0 .4vmin #e0246f55}header .r{margin-left:auto;text-align:right}header button{font-size:2.2vmin;padding:1.4vmin 2vmin}
+#net{background:#3b1260;color:#d8ff6a;border-radius:1vmin;padding:0 1vmin;font-size:2vmin}
+#logo{width:10vmin;height:10vmin;animation:flip 4s ease-in-out infinite;filter:drop-shadow(0 .6vmin .4vmin #0006)}.eye{animation:wink 4s infinite;transform-origin:62px 40px}
+@keyframes wink{94%{transform:scaleY(.1)}}@keyframes flip{0%,70%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}.nod{animation:nod .5s!important}@keyframes nod{40%{transform:translateY(1.5vmin) rotate(14deg)}}
+.news{margin-top:.5vmin;background:#14032a;color:#d8ff6a;border-bottom:.3vmin solid #b5e61d;white-space:nowrap;overflow:hidden;padding:.8vmin}.news span{display:inline-block;padding-left:100%;animation:run 20s linear infinite}@keyframes run{to{transform:translateX(-100%)}}
+main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;padding:2vmin;text-align:center}
+h1{font-size:4vmin;text-shadow:0 .4vmin 0 #14032a}
+button{font:inherit;color:#fff;border:.45vmin solid #ffd9e8;border-radius:1.8vmin;padding:1.8vmin 2.8vmin;text-shadow:0 .25vmin #6b0a30;background:linear-gradient(#ffa6c6,#ff5a93 48%,#e0246f 52%,#c0135a);box-shadow:inset 0 .4vmin #fff9,inset 0 -.5vmin #0003,0 6px 0 #760a39,0 10px 14px #0007}
+button:active{transform:translateY(4px);box-shadow:inset 0 .6vmin 1vmin #0006,0 2px 0 #760a39}
+.row{display:flex;gap:1.8vmin;flex-wrap:wrap;justify-content:center}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2.6vmin;width:100%;max-width:155vmin}.grid button{min-height:25vmin;font-size:3.2vmin;border-radius:3vmin}
+.grid svg{display:block;margin:0 auto 1.2vmin;width:12vmin;height:12vmin;padding:2vmin;border-radius:2.4vmin;background:#fff6e4;fill:#b5e61d;stroke:#3b1260;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.cat:nth-child(2) svg{fill:#5fe0ff}.cat:nth-child(3) svg{fill:#ffd23f}
+.sub,.nav,.home{background:linear-gradient(#b98af0,#8743cf 48%,#6a25b0 52%,#551a92)!important;border-color:#e6d2ff;box-shadow:inset 0 .4vmin #fff7,0 6px 0 #2c0a52}.grid .sub{min-height:11vmin}
+[data-k="<"],.clr{text-shadow:none;color:#2b3a00;background:linear-gradient(#f1ffb8,#c9f23f 50%,#9ccc12);border-color:#f6ffd6;box-shadow:inset 0 .4vmin #fff,0 6px 0 #56720a}
+.keys{display:grid;grid-template-columns:repeat(3,15vmin);gap:1.6vmin;padding:1.8vmin;background:#14032a99;border-radius:3vmin}.keys button{font-size:3.8vmin;padding:1.3vmin}.keys [data-k]:not([data-k="<"]){color:#3b1260;text-shadow:none;background:linear-gradient(#fff,#fff6e4 50%,#e8d3ac);box-shadow:inset 0 .4vmin #fff,0 6px 0 #8d7650}.keys .nav,.keys [data-k="<"]{font-size:2.5vmin}
+.box,input{background:#fff6e4;color:#3b1260;border:.6vmin solid #b5e61d;border-radius:1.6vmin;padding:1.6vmin 3vmin;font-size:3vmin;box-shadow:inset 0 .6vmin 1.4vmin #0004}input{font-family:inherit;text-align:center;user-select:text;-webkit-user-select:text}#v{min-width:48vmin;font:900 4vmin "Courier New",monospace}
+.err{color:#d8ff6a;min-height:1.3em}
+.tap{width:32vmin;height:23vmin;flex:none}.card{animation:card 1.8s ease-in-out infinite}@keyframes card{50%,70%{transform:translateY(34px)}}
+.check{background:repeating-linear-gradient(#fff,#fff 6px,#f7f5ee 7px);color:#222;font:700 2vmin/1.45 "Courier New",monospace;width:54vmin;max-height:100%;padding:3vmin;border-top:.6vmin dashed #999;border-bottom:.6vmin dashed #999;animation:print 2s steps(20) both;-webkit-mask:radial-gradient(circle at 0 50%,#0000 6px,#000 7px) 0 0/100% 22px}.check svg{width:11vmin;height:11vmin}@keyframes print{from{transform:translateY(100vh)}}
+.pos{font-size:4.2vmin;width:74vmin;height:74vmin;border-radius:50%;display:grid;place-items:center;padding:8vmin;border:2vmin double #fff6e4;background:radial-gradient(circle,#8743cf,#3b1260);animation:pulse 2s infinite}.wait{background:radial-gradient(circle,#ff5a93,#a80f50)}.ok{color:#213000;background:radial-gradient(circle,#eaff9a,#8fc40c);animation:none}
+@keyframes pulse{from{box-shadow:0 0 0 0 #fff8}to{box-shadow:0 0 0 5vmin #fff0}}
+.steps{display:flex;gap:1.5vmin}.steps i{font-style:normal;padding:.6vmin 1.6vmin;border-radius:3vmin;background:#14032a}.steps .on{background:#b5e61d;color:#213000}
+@media(orientation:portrait){body{font-size:3.4vmin}header{gap:1.4vmin;font-size:2.5vmin}header b{font-size:4.6vmin}.grid{grid-template-columns:1fr;gap:2vmin}.grid button{min-height:13vmin;font-size:4.5vmin}.grid svg{display:inline-block;vertical-align:middle;margin:0 2vmin 0 0;width:9vmin;height:9vmin;padding:1.4vmin}.grid .sub{min-height:8vmin}.keys{grid-template-columns:repeat(3,24vmin)}.keys button{font-size:5vmin}.box,input{font-size:4vmin}.check{width:82vmin;font-size:3.1vmin}}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:2vmin;padding:.4vmin 2vmin;background:linear-gradient(#4a4452,#17131c);border-bottom:.3vmin solid #000;font:700 1.9vmin "Courier New",monospace;color:#d8ff6a}
+.bar button{font-size:1.9vmin;padding:.3vmin 1.6vmin;box-shadow:none}
+#net::before{content:"●";margin-right:.6vmin;animation:blink 1s steps(2) infinite}#net.off{color:#ff7a9f}@keyframes blink{50%{opacity:.15}}
+button:active{filter:brightness(1.2);outline:.6vmin solid #d8ff6a}
+.grid .cat{box-shadow:inset 0 .7vmin #fff9,inset .5vmin 0 #fff4,inset -.5vmin 0 #0002,inset 0 -1vmin #0004,0 8px 0 #760a39,0 14px 18px #0008}
+.grid small{display:block;width:max-content;margin:1vmin auto 0;font-size:1.9vmin;padding:.2vmin 1.4vmin;border-radius:2vmin;background:#d8ff6a;color:#213000;text-shadow:none}
+.slot{display:flex;align-items:center;gap:2vmin;padding:1vmin 2.4vmin;border-radius:1.6vmin;background:linear-gradient(#cfcbd6,#77717f);color:#17131c;border:.3vmin solid #fff8}
+.slot span{width:20vmin;height:2.4vmin;border-radius:2vmin;background:#111;border:.4vmin solid #555;animation:glow 1.2s infinite}.slot em{width:1.2vmin;height:5vmin;border-radius:1vmin;background:#111;animation:glow 1.2s .6s infinite}
+@keyframes glow{50%{box-shadow:0 0 2.5vmin .8vmin #b5e61d;border-color:#d8ff6a}}
+.tap{height:17vmin}.check{overflow:hidden;min-height:0;font-size:1.8vmin;padding:2vmin 3vmin}.check svg{width:9vmin;height:9vmin}
+@media(orientation:portrait){.bar,.bar button{font-size:2.5vmin}.grid small{font-size:2.6vmin;margin-top:.4vmin}.check{font-size:3vmin}}
+nav{display:flex;justify-content:center;gap:3vmin;padding:1.2vmin 1vmin 2vmin;background:#14032acc}nav button{border-radius:6vmin;min-width:24vmin;padding:1.2vmin 3vmin}
+body[data-skin=old]{background:radial-gradient(ellipse 18vmin 5vmin at 18% 34%,#fff8 60%,#0000),radial-gradient(ellipse 24vmin 6vmin at 80% 26%,#fff6 60%,#0000),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60'%3E%3Cpath fill='%232a0a4a' d='M0 60V35h18V20h16v18h12V8h20v30l18-14 18 14V18h22v22h14V28h20v14h16V22h26v38z'/%3E%3Cpath fill='%23ffd23f' d='M22 25h3v4h-3zM52 14h3v4h-3zM58 24h3v4h-3zM110 24h3v4h-3zM184 28h3v4h-3z'/%3E%3Cg fill='%23124a3a'%3E%3Ccircle cx='10' cy='50' r='9'/%3E%3Ccircle cx='46' cy='52' r='8'/%3E%3Ccircle cx='100' cy='50' r='10'/%3E%3Ccircle cx='150' cy='53' r='8'/%3E%3Ccircle cx='190' cy='50' r='9'/%3E%3Cpath d='M0 55h200v5H0z'/%3E%3C/g%3E%3C/svg%3E") bottom/100% 30vmin no-repeat,linear-gradient(#2b1b6b,#a8409a 55%,#ff9a8b)}
+.wrap{display:flex;align-items:center;gap:4vmin;width:100%;max-width:150vmin}.wrap .grid{flex:1}aside{display:flex;flex-direction:column;align-items:center;gap:2vmin}aside svg{width:24vmin;height:24vmin}aside button{width:11vmin;height:11vmin;border-radius:50%;font:900 6vmin Georgia;padding:0}
+body[data-skin=old] .wrap .grid{grid-template-columns:repeat(3,1fr);gap:2vmin}body[data-skin=old] .cat{grid-column:1/-1;min-height:13vmin;display:flex;align-items:center;gap:3vmin;text-align:left;border-radius:7vmin;font-size:4vmin}body[data-skin=old] .cat svg{margin:0;width:10vmin;height:10vmin;padding:1.6vmin}body[data-skin=old] .cat small{margin:0 0 0 auto}
+body[data-skin=old] .cat:nth-child(2){background:linear-gradient(#c9a6ff,#7b3fe0 50%,#5a1fb8)}body[data-skin=old] .cat:nth-child(3){background:linear-gradient(#efffa8,#a8dc20 50%,#6f9a08)}
+.items{display:grid;grid-template-columns:repeat(3,1fr);gap:2vmin;width:100%;max-width:130vmin}.items button{min-height:14vmin}
+.ov{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#14032acc;text-align:center}.ov div{background:#fff;color:#3b1260;border-radius:2vmin;overflow:hidden;min-width:60vmin;font-size:3vmin;padding-bottom:3vmin}.ov h2{background:#c8102e;color:#fff;padding:1.5vmin;margin-bottom:3vmin}.ov p{padding:0 3vmin 3vmin}.ov .load h2{background:#6a25b0}.ov i{display:block;width:8vmin;height:8vmin;margin:auto;border-radius:50%;border:1.2vmin solid #ddd;border-top-color:#e0246f;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
+.demo{background:#c8102e;color:#fff;border-radius:1vmin;padding:.3vmin 1.2vmin;font-size:1.8vmin}#hs{display:none}aside+*{display:none}
+.qw{display:none;grid-template-columns:repeat(10,1fr);gap:.8vmin;width:100%;max-width:130vmin}.qw button{padding:1.4vmin 0}
+body[data-skin=flat]{background:#f3f1f7;color:#2a0a4a}body[data-skin=flat]::after,body[data-skin=flat] aside{display:none}body[data-skin=flat] h1{text-shadow:none}body[data-skin=flat] .qw{display:grid}body[data-skin=flat] #hs{display:block}
+body[data-skin=flat] header{background:#fff;border-bottom:.4vmin solid #e0246f;box-shadow:none}body[data-skin=flat] header button{border-radius:6vmin}
+body[data-skin=flat] button{box-shadow:0 .4vmin 1.2vmin #0002;border:.3vmin solid #ddd6e8;background:#fff!important;color:#3b1260!important;text-shadow:none}body[data-skin=flat] .ov button,body[data-skin=flat] nav button{background:#6a25b0!important;color:#fff!important}body[data-skin=flat] nav{background:#fff}body[data-skin=flat] .err{color:#c8102e}
+@media(orientation:portrait){aside{display:none}.items{grid-template-columns:repeat(2,1fr)}nav button{min-width:28vmin}body[data-skin=old] .cat{font-size:4.5vmin}.demo{display:none}}
+@media(orientation:landscape){main{gap:1.2vmin;padding:1vmin}.keys{gap:1.2vmin;padding:1.2vmin}.keys button{padding:.7vmin}nav{padding:.6vmin 1vmin 1.4vmin}nav button{padding:.7vmin 3vmin}}
+.check{animation:print 2.2s cubic-bezier(.2,.7,.3,1) both}
+body[data-skin=old] .cat{position:relative;overflow:hidden}body[data-skin=old] .cat::before{content:"";position:absolute;inset:4px 4% 52% 4%;border-radius:6vmin;background:linear-gradient(#fff8,#fff1);pointer-events:none}
+aside>svg{animation:hop 2.4s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-2vmin) rotate(-6deg)}}
+.ov div{box-shadow:0 2vmin 6vmin #000a}.ov h2::before{content:"⚠ "}.ov .load h2::before{content:""}
+body[data-skin=flat] .items button{border-radius:2.4vmin;min-height:17vmin;border-bottom:.8vmin solid #e0246f!important}
+</style></head><body><div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),Q=new URLSearchParams(location.search);
+const load=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},save=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
+let role=Q.get('role'),room=Q.get('room')||load('room','moneta_home_'+777),hist=load('hist',[]),pay=null,num='',timer,online=false,client,bc,ping,taps=0,tapT,pos={s:'idle'},autoPay=Q.get('nfc')==='pay';
+save('room',room);
+let skin=load('skin','old'),stack=[],at=-1;
+/* звук */
+let ac;
+let muted=load('mute',false),count=0;
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function tone(f,d=.07,w=0,type='square',v=.08){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const beep=()=>tone(1250),ding=()=>{tone(880,.25,0,'sine',.2);tone(1320,.5,.18,'sine',.2)},bad=()=>{if(role==='bottom')buzz([200,80,200]);tone(130,.4,0,'sawtooth')},printer=()=>{for(let i=0;i<30;i++)tone(150+i%3*90,.035,i*.06,'sawtooth',.04)};
+addEventListener('pointerdown',e=>{if(e.target.closest('button'))beep()});
+/* зв'язок */
+let seen=new Set();
+function send(m){m.id=Math.random().toString(36).slice(2);m.from=role;seen.add(m.id);const s=JSON.stringify(m);bc&&bc.postMessage(s);online&&client.publish('moneta/'+room,s)}
+function connect(){
+ client&&client.end(true);bc&&bc.close();online=false;
+ if(window.BroadcastChannel){bc=new BroadcastChannel(room);bc.onmessage=e=>recv(e.data)}
+ if(window.mqtt){const c=client=mqtt.connect('wss://broker.hivemq.com:8884/mqtt');
+  c.on('connect',()=>c.subscribe('moneta/'+room,e=>{if(c!==client||e)return;online=true;status();hello()}));
+  c.on('close',()=>{if(c!==client)return;online=false;status()});c.on('message',(t,p)=>{if(c===client)recv(p.toString())})}
+ setTimeout(hello,300)}
+function status(){const s=$('#net');if(s){s.textContent=online?'Зв’язок є':'Немає зв’язку';s.className=online?'on':'off'}}
+function hello(){if(role==='bottom'){send({t:'hello'});if(autoPay)send({t:'pay'})}else state()}
+function state(){send(pay&&pay.wait?{t:'wait',sum:pay.sum}:{t:'idle'})}
+function recv(s){let m;try{m=JSON.parse(s)}catch(e){return}if(seen.has(m.id)||m.from===role)return;seen.add(m.id);
+ if(m.t==='ping')return send({t:'pong',at:m.at});
+ if(m.t==='pong'){const p=$('#ping');if(p)p.textContent='Пінг: '+(Date.now()-m.at)+' мс';return}
+ if(role==='top'){if(m.t==='hello')state();if(m.t==='pay'&&pay&&pay.wait)done()}
+ else{if(m.t==='wait'){if(pos.s!=='wait')beep();pos={s:'wait',sum:m.sum};reader()}
+  if(m.t==='idle'&&pos.s!=='ok'){pos={s:'idle'};reader()}
+  if(m.t==='done'){autoPay=false;history.replaceState(0,'','?role=bottom&room='+encodeURIComponent(room));pos={s:'ok',sum:m.sum};reader();ding();buzz([80,60,160]);setTimeout(()=>{pos={s:'idle'};reader()},6000)}}}
+/* каркас */
+const bird=`<svg id="logo" viewBox="0 0 100 100" aria-label="Монетка"><circle cx="50" cy="50" r="46" fill="#f0a900"/><circle cx="50" cy="50" r="43" fill="none" stroke="#9a6500" stroke-width="7" stroke-dasharray="3 4"/><circle cx="50" cy="50" r="35" fill="#ffcf33" stroke="#fff3a8" stroke-width="4"/><circle cx="39" cy="40" r="5" fill="#3b1260"/><circle class="eye" cx="62" cy="40" r="5" fill="#3b1260"/><path d="M34 58q16 17 32 0" fill="none" stroke="#3b1260" stroke-width="5" stroke-linecap="round"/></svg>`;
+function frame(){$('#app').innerHTML=`<div class="bar"><span>Термінал № 9482710</span><span id="cnt"></span><span id="net"></span><button id="snd"></button></div><header><span id="lg">${bird}</span><b>Монетка</b><div class="r" id="clock"></div><span class="demo">ДЕМО</span><button id="hs">Пошук</button><button id="help">? Допомога</button></header><div class="news"><span>Комісія 0% при оплаті безконтактною карткою! Зберігайте чек до зарахування коштів. Демо: справжні гроші не приймаються.</span></div><main></main><nav><button id="bk">‹ Назад</button><button id="mn">Головне меню</button><button id="fw">Вперед ›</button></nav>`;$('#hs').onclick=()=>search();$('#bk').onclick=()=>go(-1);$('#fw').onclick=()=>go(1);$('#mn').onclick=()=>home();
+ $('#help').onclick=info;const sb=$('#snd'),lab=()=>sb.textContent=muted?'🔇 Вимк.':'🔊 Увімк.';lab();sb.onclick=()=>{muted=!muted;save('mute',muted);lab();beep()};
+ const lines=[$('.news span').textContent,'Поповнення мобільного: миттєво та 0% комісії (демо)','Перевірте номер перед оплатою. Чек можна знайти у «Перевірці чека»'];let li=0;$('.news span').onanimationiteration=e=>e.target.textContent=lines[++li%lines.length];status();tick();counter();
+ $('#lg').onclick=()=>{const l=$('#logo');l.classList.remove('nod');l.getBoundingClientRect();l.classList.add('nod');clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);if(++taps>4){taps=0;pin()}}}
+function counter(){const c=$('#cnt');if(c)c.textContent='Сесія: '+count+' · У касі: '+hist.length}
+function tick(){const c=$('#clock');if(c)c.innerHTML=new Date().toLocaleTimeString('uk')+'<br>'+new Date().toLocaleDateString('uk')}
+setInterval(tick,1000);
+function screen(html,binds={}){clearInterval(timer);$('main').innerHTML=html;for(const k in binds)document.querySelectorAll(k).forEach(e=>e.onclick=()=>binds[k](e))}
+const back='<button class="home">На головну</button>';
+/* каталог */
+const cats=[['Оплата послуг','M4 3h16v18l-4-2-4 2-4-2-4 2zM8 8h8M8 12h8',['Електроенергія','Газ','Вода','Інтернет','Домофон']],['Поповнення мобільного','M7 2h10v20H7zM11 18h2',['Київстар','Vodafone','lifecell']],['Ігри та соцмережі','M7 8h10a5 5 0 010 10l-3-2h-4l-3 2A5 5 0 017 8M8 11v4M6 13h4M16 13h1',['Steam','Roblox','Minecraft','Brawl Stars','PlayStation']],['Електронні гаманці','M3 6h18v13H3zM15 11h6v4h-6z',['Ігровий гаманець','Скарбничка','Кишенькові гроші']],['Погашення кредитів','M3 9l9-6 9 6zM5 9v9M10 9v9M14 9v9M19 9v9M3 21h18',['Борг мамі','Борг татові','Домашній банк']],['Інші послуги','M5 12h.1M12 12h.1M19 12h.1',['Квитки','Благодійна скринька','Морозиво']]];
+const colors={'Київстар':'#1e7fd0','Vodafone':'#d81920','lifecell':'#1c2f8c'};
+function list(names){return names.map(n=>`<button class="srv" data-n="${n}" ${colors[n]?`style="background:${colors[n]};color:#fff"`:''}>${n}</button>`).join('')}
+const icon=i=>`<svg viewBox="0 0 24 24"><path d="${cats[i][1]}"/></svg>`;
+function category(title,ids,p=0){const all=ids.flatMap(i=>cats[i][2].map(n=>[n,i])),pages=Math.ceil(all.length/6);
+screen(`<h1>${title}</h1><div class="items">${all.slice(p*6,p*6+6).map(([n,i])=>`<button class="srv" data-n="${n}" data-i="${i}" ${colors[n]?`style="background:${colors[n]};color:#fff"`:''}>${n}</button>`).join('')}</div><div class="row"><button class="pg" data-p="${(p+pages-1)%pages}">‹</button><b>стор. ${p+1} з ${pages}</b><button class="pg" data-p="${(p+1)%pages}">›</button></div>`,{'.srv':b=>enter(b.dataset.n,b.dataset.i),'.pg':b=>category(title,ids,+b.dataset.p)})}
+const tiles=[['Оплата послуг',0,[0,4,5]],['Поповнення мобільного',1,[1]],['Ігри та гаманці',2,[2,3]]];
+function home(){pay=null;state();screen(`<h1>Оберіть послугу</h1><div class="wrap"><div class="grid">${tiles.map((t,i)=>`<button class="cat" data-i="${i}">${icon(t[1])}${t[0]}<small>${['0% комісія','миттєво','ігри 24/7'][i]}</small></button>`).join('')}<button class="sub" id="find">Пошук сервісу</button><button class="sub" id="chk">Перевірка чека</button><button class="sub" id="inf">Довідка</button></div><aside>${bird.replace('id="logo" ','')}<button id="i2">i</button></aside></div>`,{'.cat':e=>{const t=tiles[e.dataset.i];category(t[0],t[2])},'#find':search,'#chk':lookup,'#inf':info,'#i2':info})}
+function search(){screen(`<input id="q" placeholder="Назва сервісу"><div class="row" id="res"></div>${back}`,{'.home':home});$('#q').oninput=()=>{const q=$('#q').value.toLowerCase();$('#res').innerHTML=list(cats.flatMap(c=>c[2]).filter(n=>q&&n.toLowerCase().includes(q)));document.querySelectorAll('.srv').forEach(b=>b.onclick=()=>enter(b.dataset.n,cats.findIndex(c=>c[2].includes(b.dataset.n))))};$('#q').focus()}
+function info(){if(role!=='top')return;pay=null;state();screen(`<h1>Допомога</h1><button id="sup">Зв’язатися з підтримкою</button><button id="copy">Надрукувати копію чека</button><button id="what">Що з моїм платежем?</button><button id="about" class="sub">Про термінал</button>`,{'#sup':()=>modal(`<div><h2 style="background:#6a25b0">Підтримка</h2><p>Це домашній макет. Покличте власника термінала.</p><button onclick="this.closest('.ov').remove()">Гаразд</button></div>`),'#copy':()=>{const p=hist[hist.length-1];if(!p)return fail('Ще немає жодного чека');printer();show(p)},'#what':()=>lookup(),'#about':()=>screen(`<h1>Про термінал</h1><div class="box">«Монетка», термінал № 9482710<br>Домашній макет. Гроші не приймаються.<br>Комісія: 0 грн</div>${back}`,{'.home':home})})}
+/* номер */
+const mask=n=>{const d=(n+'_________').slice(0,9);return`+38 (0${d.slice(0,2)}) ${d.slice(2,5)}-${d.slice(5,7)}-${d.slice(7)}`};
+const pad=()=>`<div class="keys">${[1,2,3,4,5,6,7,8,9,'C',0,'<'].map(k=>`<button class="k" data-k="${k}">${k}</button>`).join('')}</div>`;
+const press=(v,k,max)=>k==='<'?v.slice(0,-1):k==='C'?'':(v+k).slice(0,max);
+function enter(name,cat){num='';const phone=cat==1;
+ screen(`<h1>${name}</h1>${phone?`<div class="box" id="v">${mask('')}</div>${pad()}`:'<input id="v" placeholder="Логін або номер рахунку" maxlength="24">'}${phone?'':`<div class="qw">${[...'1234567890qwertyuiopasdfghjkl_-zxcvbnm.@','C','<'].map(k=>`<button class="q">${k}</button>`).join('')}</div>`}<div class="err"></div><div class="row">${back}<button id="ok">Далі</button></div>`,{'.q':b=>{const e=$('#v');e.value=press(e.value,b.textContent,24)},'.k':b=>{num=press(num,b.textContent,9);$('#v').textContent=mask(num)},'.home':home,'#ok':()=>{const v=phone?mask(num):$('#v').value.trim().replace(/[<>&"]/g,'');if(phone?num.length<9:v.length<3){fail('Перевірте правильність введення номера');return}sums(name,v)}});if(!phone&&skin==='flat')$('#v').readOnly=true}
+function sums(name,acc){screen(`<h1>Оберіть суму</h1><div class="row">${[50,100,200,500].map(s=>`<button class="s">${s} грн</button>`).join('')}</div><input id="own" type="number" inputmode="numeric" placeholder="Інша сума"><div class="err"></div><div class="row">${back}<button id="ok">Сплатити іншу суму</button></div>`,{'.s':b=>wait(name,acc,parseInt(b.textContent)),'.home':home,'#ok':()=>{const s=Math.floor(+$('#own').value);if(s<1||s>100000){fail('Введіть суму від 1 до 100000 грн');return}wait(name,acc,s)}})}
+function wait(name,acc,sum){pay={name,acc,sum,wait:true};screen(`<div class="box">Внесено: 0 грн | До сплати: ${sum} грн | Комісія: 0 грн</div><div class="slot"><em></em><span></span><b>Купюроприймач<br>Внесено: 0 грн</b></div><svg class="tap" viewBox="0 0 150 120"><g class="card"><rect x="40" y="5" width="70" height="44" rx="6" fill="#ffcf33"/><rect x="50" y="17" width="14" height="11" rx="2" fill="#9a6500"/></g><rect x="25" y="88" width="100" height="28" rx="8" fill="#fff"/><path d="M60 100q15-10 30 0M67 108q8-6 16 0" fill="none" stroke="#3b1260" stroke-width="4"/></svg><h1>Прикладіть картку або брелок з NFC-міткою до нижнього зчитувача…</h1><div class="row">${back}<button id="test">Тест оплати (без NFC)</button></div>`,{'.home':home,'#test':done});state();timer=setTimeout(()=>{home();fail('Час очікування оплати вийшов. Спробуйте ще раз.')},120000)}
+/* чек */
+function qr(seed){let r='';for(let y=0;y<21;y++)for(let x=0;x<21;x++){const f=[[0,0],[14,0],[0,14]].find(([a,b])=>x>=a&&x<a+7&&y>=b&&y<b+7);const on=f?Math.max(Math.abs(x-f[0]-3),Math.abs(y-f[1]-3))!==2:(seed*(x+3)*(y+7)+x*y)%7<3;if(on)r+=`M${x} ${y}h1v1h-1z`}return`<svg viewBox="0 0 21 21"><path d="${r}"/></svg>`}
+const receipt=p=>`<div class="check">${bird.replace('id="logo" ','')}<br><b>МОНЕТКА · ДЕМО-ЧЕК</b><br>Не є платіжним документом<br>Квитанція № ${p.no}<br>Термінал № 9482710<br>${p.date}<br>${p.name}<br>${p.acc}<br><b>Сума: ${p.sum} грн</b><br>Комісія: 0 грн<br>Код авторизації: ${p.auth||'—'}<br>Баланс каси (демо): ${p.bal??'—'} грн<br>${qr(p.no%97+1)}<br>Дякуємо за користування терміналом!</div>`;
+function done(){if(!pay||!pay.wait)return;pay.wait=false;stack=stack.slice(0,1);at=0;const p={no:Date.now()%1e8,date:new Date().toLocaleString('uk'),name:pay.name,acc:pay.acc,sum:pay.sum,auth:String(Math.floor(1e5+Math.random()*9e5))};p.bal=hist.reduce((a,h)=>a+h.sum,0)+p.sum;hist.push(p);count++;counter();save('hist',hist);send({t:'done',sum:p.sum});ding();setTimeout(printer,700);show(p)}
+function show(p){let n=12,held=false,over=false;screen(receipt(p)+`<div id="left"></div><button class="home">На головну</button>`,{'.home':home});
+ const draw=()=>$('#left').textContent=held||over?'⏸ Пауза':'Повернення через '+n+' с',c=$('.check');draw();
+ c.onclick=()=>{held=!held;draw()};c.onpointerenter=c.onpointerleave=e=>{if(e.pointerType==='mouse'){over=e.type==='pointerenter';draw()}};
+ timer=setInterval(()=>{if(held||over)return;n--;if(!n)return home();draw()},1000)}
+function lookup(){screen(`<input id="q" inputmode="numeric" placeholder="Номер чека"><div class="err"></div><div class="row">${back}<button id="ok">Знайти</button></div>`,{'.home':home,'#ok':()=>{const p=hist.find(h=>h.no==$('#q').value);if(p)show(p);else{fail('Чек не знайдено. Перевірте номер.')}}})}
+/* сервісне меню */
+function pin(){let v='';pay=null;state();screen(`<h1>PIN-код</h1><div class="box" id="v">····</div>${pad()}`,{'.home':home,'.k':b=>{v=press(v,b.textContent,4);$('#v').textContent='●'.repeat(v.length)||'····';if(v.length===4){if(v==='1234')service();else{fail('Невірний PIN-код');v='';$('#v').textContent='····'}}}})}
+function service(){const total=hist.reduce((a,p)=>a+p.sum,0);screen(`<div class="box">Каса: ${total} грн, платежів: ${hist.length}<br><small>${hist.slice(-5).reverse().map(p=>`№${p.no} ${p.name} ${p.sum} грн`).join('<br>')}</small></div><div class="row"><input id="room" value="${room.replace(/[<>&"]/g,'')}"><button id="set">Зберегти кімнату</button></div><div class="row"><button id="pg">Пінг</button><button id="inc">Інкасація</button><button id="skin">Скін: ${skin==='old'?'Старий пейзаж':'Новий плоский'}</button><button id="fs">Повний екран</button><button class="cp" data-r="top">Скопіювати лінк для термінала</button><button class="cp" data-r="bottom">Скопіювати лінк для POS-модуля</button>${back}</div><div id="ping"></div>`,{'.home':home,'#skin':()=>{skin=skin==='old'?'flat':'old';save('skin',skin);document.body.dataset.skin=skin;service()},'.cp':b=>{const u=location.href.split(/[?#]/)[0]+'?role='+b.dataset.r+'&room='+encodeURIComponent(room),f=()=>prompt('Скопіюйте посилання',u);navigator.clipboard?navigator.clipboard.writeText(u).then(()=>$('#ping').textContent='Посилання скопійовано',f):f()},'#set':()=>{room=$('#room').value.trim().replace(/[#+\/]/g,'')||room;$('#room').value=room;save('room',room);connect()},'#pg':()=>{$('#ping').textContent='Чекаю відповідь від другого пристрою…';send({t:'ping',at:Date.now()})},'#fs':()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()},'#inc':()=>{const p={no:Date.now()%1e8,date:new Date().toLocaleString('uk'),name:'ІНКАСАЦІЯ',acc:'Платежів: '+hist.length,sum:total,bal:0};hist=[];save('hist',hist);counter();printer();show(p)}})}
+/* POS-модуль */
+let nfcOn=false,lastTap=0;
+async function scan(){if(nfcOn)return;try{const r=new NDEFReader();await r.scan();r.onreading=()=>{if(Date.now()-lastTap<3000)return;lastTap=Date.now();if(pos.s==='wait')send({t:'pay'});else bad()};nfcOn=true;reader()}catch(e){fail('NFC недоступний. Увімкніть NFC і дозвольте доступ.')}}
+function reader(){const s=pos.s;$('#app').innerHTML=`<main><h1>Монетка POS</h1><div id="net"></div><div class="steps">${['Очікування','Оплата','Підтверджено'].map((t,i)=>`<i class="${i===(s==='ok'?2:s==='wait'?1:0)?'on':''}">${t}</i>`).join('')}</div><div class="pos ${s==='wait'?'wait':s==='ok'?'ok':''}">${s==='ok'?'ОПЛАТУ ПРИЙНЯТО ✓<br>'+pos.sum+' грн':s==='wait'?'ПРИКЛАДІТЬ КАРТКУ ДО ЕКРАНА<br>'+pos.sum+' грн':autoPay?'Надсилаю оплату…':'Очікування термінала'}</div><button id="sim">Прикласти картку</button>${'NDEFReader' in window?`<button id="scan">${nfcOn?'NFC увімкнено':'Увімкнути NFC-зчитування'}</button>`:''}<div class="err"></div></main>`;status();if($('#scan'))$('#scan').onclick=scan;$('#sim').onclick=()=>{if(pos.s==='wait')send({t:'pay'});else bad()}}
+document.body.dataset.skin=skin;
+function modal(h){document.querySelector('.ov')?.remove();const d=document.createElement('div');d.className='ov';d.innerHTML=h;document.body.append(d);return d}
+function fail(t){bad();const d=modal(`<div><h2>ПОМИЛКА</h2><p>${t}</p><button>Гаразд</button></div>`);d.querySelector('button').onclick=()=>d.remove()}
+function loading(){const d=modal('<div class="load"><h2>Завантажуємо дані</h2><i></i></div>');setTimeout(()=>d.remove(),450)}
+const track=(fn,top)=>(...a)=>{stack=top?[]:stack.slice(0,at+1);stack.push(()=>fn(...a));at=stack.length-1;loading();fn(...a)};
+function go(d){const n=at+d;if(!stack[n])return d<0&&home();at=n;pay=null;state();stack[n]()}
+home=track(home,true);category=track(category);enter=track(enter);sums=track(sums);wait=track(wait);search=track(search);lookup=track(lookup);info=track(info);
+function start(){save('room',room);if(role==='top'){frame();home()}else reader();connect()}
+if(role==='top'||role==='bottom')start();else{$('#app').innerHTML=`<main>${bird}<h1>Який це пристрій?</h1><button data-r="top">Екран термінала (основний)</button><button data-r="bottom">Модуль оплати NFC / POS (нижній)</button></main>`;document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{role=b.dataset.r;start()})}
+/* застарілий nfc-запит не має оплатити наступне замовлення */
+setTimeout(()=>{if(autoPay){autoPay=false;if(pos.s==='idle'){bad();reader()}}},8000);
+</script></body></html>
