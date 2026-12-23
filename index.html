@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>QIWI KIBI — Термінал</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;font-family:Tahoma,Verdana,"Trebuchet MS",sans-serif;background:#ffffff;color:#123866}
+button{font:inherit;border:0;outline:none;cursor:pointer}
+button:active{transform:translateY(2px)}
+input{font:inherit;user-select:text;-webkit-user-select:text}
+#app{height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+
+/* Верхня панель як у відео (дата/час зліва, логотип QIWI KIBI по центру, мова УКРАЇНСЬКА справа) */
+.topbar{
+  height:64px;padding:0 18px;background:#f7f9fb;border-bottom:2px solid #d5dfe9;
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:5
+}
+.clock{line-height:1.1;color:#4a6075;font-weight:700}
+.clock small{display:block;font-size:12px}
+.clock b{font-size:22px;color:#154275;font-weight:900}
+.logo-center{display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.logo-center .q-ring{
+  width:38px;height:28px;border-radius:50%;border:6px solid #ff7800;border-right-color:transparent;
+  transform:rotate(-25deg);position:relative
+}
+.logo-center b{font:900 22px Arial,sans-serif;color:#ff7800;letter-spacing:-.04em;line-height:1}
+.logo-center span{font:800 9px Arial,sans-serif;color:#0288d1;letter-spacing:.16em}
+.lang-pill{
+  background:linear-gradient(180deg,#fff,#e6eef6);border:1.5px solid #b8c9da;
+  border-radius:8px;padding:6px 14px;font:900 13px Tahoma,sans-serif;color:#154275
+}
+
+/* Головна зона */
+main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 18px;position:relative;overflow:hidden}
+
+/* Головний екран 2011 KIBI (як на video_2.mp4) */
+.home-2011{
+  width:100%;max-width:1180px;height:100%;max-height:620px;
+  display:grid;grid-template-columns:220px 1fr 210px;gap:14px;align-items:stretch
+}
+.col-side{display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.svc-box{
+  background:#fff;border:2px solid #a8bfd6;border-radius:10px;padding:8px 10px;text-align:center
+}
+.svc-box small{display:block;font-size:11px;color:#546e7a;font-weight:700}
+.svc-box b{display:block;font:900 24px Arial,sans-serif;color:#1b2631}
+.svc-box span{font-size:11px;color:#e26b00;font-weight:900}
+
+.bird-box{
+  flex:1;background:linear-gradient(180deg,#ffffff,#e8f4ff);border:2px solid #b6cde3;
+  border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding:8px;position:relative;cursor:pointer
+}
+.ny-text{
+  position:absolute;top:10px;font:900 18px "Comic Sans MS",Tahoma,sans-serif;
+  color:#1565c0;text-align:center;line-height:1.1;text-shadow:0 0 6px #fff
+}
+.bird-box svg{width:175px;height:195px}
+
+.counter-box{
+  width:64px;height:64px;border-radius:10px;margin:0 auto;
+  background:linear-gradient(180deg,#ffe082,#ff9800);border:3px solid #fff;
+  color:#fff;font:900 34px Tahoma,sans-serif;display:grid;place-items:center;
+  box-shadow:0 4px 0 #8d4e00;cursor:pointer
+}
+
+.center-bars{display:flex;flex-direction:column;justify-content:center;gap:18px}
+.bar-btn{
+  position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;
+  padding:16px 26px;border-radius:999px;border:3px solid #fff;color:#fff;
+  font:900 28px Tahoma,sans-serif;text-transform:uppercase;text-align:left;
+  text-shadow:0 2px 2px #00000066
+}
+.bar-btn::before{
+  content:"";position:absolute;left:2%;right:2%;top:4%;height:46%;border-radius:999px;
+  background:linear-gradient(180deg,#ffffffb5,#ffffff1a);pointer-events:none
+}
+.bar-btn.blue{background:linear-gradient(180deg,#5cc2ff,#1489e6 52%,#095bb0);box-shadow:0 6px 0 #053973}
+.bar-btn.orange{background:linear-gradient(180deg,#ffc56b,#ff9200 52%,#d95b00);box-shadow:0 6px 0 #7c3100}
+.bar-btn.cyan{background:linear-gradient(180deg,#52c2ff,#0684d6 52%,#03538a);box-shadow:0 6px 0 #022f52}
+.bar-ico{
+  width:64px;height:54px;border-radius:10px;background:linear-gradient(180deg,#fff,#e3eef8);
+  display:grid;place-items:center;flex-shrink:0;box-shadow:inset 0 -3px 0 #c2d4e6;font-size:28px
+}
+
+.banner-card{
+  border-radius:10px;padding:10px;text-align:center;font-weight:900;cursor:pointer;border:2px solid
+}
+.banner-card.org{background:linear-gradient(180deg,#fff8eb,#ffe0b2);border-color:#ff9800;color:#bf360c}
+.banner-card.blu{background:linear-gradient(180deg,#e3f4fd,#90caf9);border-color:#0288d1;color:#01579b}
+.banner-card.grn{background:linear-gradient(180deg,#e8f5e9,#a5d6a7);border-color:#2e7d32;color:#1b5e20}
+.banner-card b{display:block;font-size:16px}
+.banner-card small{font-size:11px}
+
+/* Сітка категорій та провайдерів (як на video_2.mp4 / video_3.mp4) */
+.hdr-bar{
+  width:100%;max-width:1160px;display:flex;align-items:center;gap:10px;margin-bottom:10px
+}
+.hdr-logo{background:#fff;border:2px solid #b8cce0;border-radius:10px;padding:6px 12px;font:900 20px Arial,sans-serif;color:#ff7800}
+.hdr-title{flex:1;background:linear-gradient(90deg,#ff6d00,#ff9800,#ff6d00);color:#fff;border:2px solid #fff;border-radius:10px;padding:8px 16px;font:900 20px Tahoma,sans-serif;text-transform:uppercase;text-align:center}
+
+.cat-grid{width:100%;max-width:1160px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cat-tile{
+  min-height:92px;border-radius:10px;border:2px solid #fff;color:#fff;
+  font:900 15px Tahoma,sans-serif;text-transform:uppercase;padding:8px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;
+  text-shadow:0 1px 2px #00000066;box-shadow:0 4px 0 #00000033
+}
+.cat-tile.b{background:linear-gradient(180deg,#5cc2ff,#1489e6 55%,#095bb0)}
+.cat-tile.o{background:linear-gradient(180deg,#ffc56b,#ff9200 55%,#d95b00)}
+.cat-tile.g{background:linear-gradient(180deg,#92e072,#4caf50 55%,#256b29)}
+.cat-tile.c{background:linear-gradient(180deg,#4dd0e1,#0097a7 55%,#005662)}
+
+.prov-grid{width:100%;max-width:1160px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.prov-tile{
+  min-height:86px;background:linear-gradient(180deg,#fff,#eef4fa);border:2px solid #b0c4d8;
+  border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  color:#123866;font:900 14px Tahoma,sans-serif;box-shadow:0 3px 6px #00000018
+}
+.prov-tag{padding:2px 8px;border-radius:5px;color:#fff;font-size:11px}
+
+/* Введення номера (як на video_2.mp4 / video_3.mp4) */
+.enter-wrap{width:100%;max-width:1120px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.enter-left{flex:1;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.enter-lbl{font:900 22px Tahoma,sans-serif;color:#123866}
+.disp{
+  min-width:420px;background:linear-gradient(180deg,#e9f1f8,#fff 38%);
+  border:3px solid #7cb9e8;border-radius:10px;padding:10px 18px;
+  font:900 32px Tahoma,sans-serif;color:#123866;text-align:center
+}
+.pad{display:grid;grid-template-columns:repeat(3,96px);gap:9px;background:#f4f8fc;padding:12px;border-radius:14px;border:2px solid #d5e3f0}
+.pad button{height:84px;border-radius:12px;border:2px solid #fff;background:linear-gradient(180deg,#ffd882,#ff9800 52%,#db6200);color:#fff;font:900 34px Tahoma,sans-serif;box-shadow:0 4px 0 #823600}
+.pad button.c{background:linear-gradient(180deg,#ff9e80,#f4511e 52%,#bf360c);box-shadow:0 4px 0 #691803}
+.pad button.b{background:linear-gradient(180deg,#9cd4ff,#1e88e5 52%,#125cb3);box-shadow:0 4px 0 #093263}
+
+/* Нижня панель (НАЗАД / НА ГОЛОВНУ / ВПЕРЕД) */
+.footer{
+  height:62px;padding:0 20px;background:linear-gradient(180deg,#f5f9fc,#e2ecf5);
+  border-top:2px solid #b8cce0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:5
+}
+.nav-btn{
+  min-width:170px;padding:10px 20px;border-radius:999px;border:3px solid #fff;color:#fff;
+  font:900 17px Tahoma,sans-serif;text-transform:uppercase;text-shadow:0 1px 2px #00000066
+}
+.nav-btn.org{background:linear-gradient(180deg,#ffc066,#ff8c00 52%,#d65a00);box-shadow:0 4px 0 #7c3100}
+.nav-btn.blu{background:linear-gradient(180deg,#64c8ff,#0b8ce0 52%,#065696);box-shadow:0 4px 0 #033157}
+.nav-btn.grn{background:linear-gradient(180deg,#a4dc5c,#5b9b2b 52%,#326b18);box-shadow:0 4px 0 #193b0a}
+.nav-btn.hide{visibility:hidden}
+
+/* Оверлей чека та помилок */
+.overlay{position:fixed;inset:0;background:#00000070;display:grid;place-items:center;z-index:40;padding:16px}
+.receipt{background:#fffef8;color:#1a1a1a;font:700 15px/1.45 "Courier New",monospace;width:360px;padding:18px;border-top:4px dashed #888;border-bottom:4px dashed #888}
+.err-box{width:min(480px,92vw);background:#fff;border-radius:12px;overflow:hidden;text-align:center}
+.err-top{background:#c62828;color:#fff;padding:10px;font:900 22px Tahoma,sans-serif}
+.err-msg{padding:22px;font:700 18px Tahoma,sans-serif;color:#222}
+.err-ok{margin-bottom:16px;padding:8px 34px;border-radius:999px;background:#4caf50;color:#fff;font:900 18px Tahoma,sans-serif}
+
+@media(max-width:820px){
+  .home-2011{grid-template-columns:1fr;max-height:none;gap:10px}
+  .col-side{flex-direction:row;align-items:center}
+  .bird-box{min-height:130px}
+  .enter-wrap{flex-direction:column}
+  .disp{min-width:0;width:100%}
+  .cat-grid{grid-template-columns:repeat(2,1fr)}
+  .prov-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $ = s => document.querySelector(s);
+const load = (k, d) => { try { return JSON.parse(localStorage[k]); } catch (e) { return d; } };
+const save = (k, v) => { try { localStorage[k] = JSON.stringify(v); } catch (e) {} };
+
+let hist = load('qiwi_2011_hist', []);
+let counter = 1;
+let stack = [], idx = -1;
+let num = '', acc = '', taps = 0, tapTimer = null, payTimer = null;
+
+const birdSvg = `
+<svg viewBox="0 0 140 160">
+  <ellipse cx="70" cy="148" rx="34" ry="7" fill="#0000001e"/>
+  <path d="M56 116l-8 28M42 144h16M82 116l10 28M86 144h16" stroke="#c44700" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="72" cy="86" rx="42" ry="38" fill="#ff7d00" stroke="#c44700" stroke-width="3.5"/>
+  <path d="M98 76c18-10 26 8 10 18" fill="#ff8c1a" stroke="#c44700" stroke-width="3.5"/>
+  <circle cx="56" cy="46" r="28" fill="#ff8c1a" stroke="#c44700" stroke-width="3.5"/>
+  <circle cx="48" cy="41" r="7" fill="#fff"/>
+  <circle cx="46" cy="41" r="3.6" fill="#123866"/>
+  <path d="M36 45L6 58l32 5z" fill="#ff5a00" stroke="#a63600" stroke-width="2.5"/>
+</svg>`;
+
+const categories = [
+  { name: 'Стільниковий зв’язок', cls: 'b', phone: true, items: ['Київстар', 'Vodafone', 'lifecell', 'Beeline', 'Kcell', 'Activ', 'Tele2', 'ALTEL', 'Інтертелеком', 'Укртелеком'] },
+  { name: 'Інтернет і телефонія', cls: 'o', phone: false, items: ['Укртелеком', 'Тріолан', 'Київстар ДІ', 'Датагруп', 'Вега', 'Воля', 'Макснет', 'Фрегат', 'Ланет', 'IPNet'] },
+  { name: 'Комерційне ТБ', cls: 'c', phone: false, items: ['Megogo', 'Sweet.TV', 'Viasat', 'Xtra TV', 'Воля ТБ', 'Київстар ТБ', 'OLL.TV', 'Divan.TV', 'YouTV', 'НТВ+'] },
+  { name: 'Послуги банків', cls: 'g', phone: false, items: ['QIWI Банк', 'ПриватБанк', 'Ощадбанк', 'ПУМБ', 'Райффайзен', 'ОТП Банк', 'УкрСиббанк', 'Креді Агріколь', 'Альфа', 'А-Банк'] },
+  { name: 'Електронна комерція', cls: 'b', phone: false, items: ['QIWI Гаманець', 'WebMoney', 'Visa Virtual', 'PayPal', 'Steam', 'Xsolla', 'Payeer', 'AdvCash', 'Skrill', 'Neteller'] },
+  { name: 'Квитки', cls: 'o', phone: false, items: ['Укрзалізниця', 'Кінотеатри', 'Концерти', 'Автобуси', 'Авіаквитки', 'Театр', 'Фестивалі', 'E-Ticket', 'Karabas', 'Kontramarka'] },
+  { name: 'Букмекерські контори', cls: 'c', phone: false, items: ['Олимп KZ', '1xBet', 'Parimatch', 'Favbet', 'Leon', 'Fonbet', 'Winline', 'Marathon', 'Bet365', 'GG.Bet'] },
+  { name: 'Інші послуги', cls: 'g', phone: false, items: ['Таксі 838', 'Uklon', 'Bolt', 'Glovo', 'Avon', 'Oriflame', 'OLX', 'Rozetka', 'Доставка', 'VPN'] }
+];
+
+const jkhItems = ['Електроенергія', 'Газ мережі', 'Водоканал', 'Тепломережа', 'Домофон', 'ОСББ', 'Сміття', 'Ліфт', 'Утримання дому', 'Рахунок ЖКГ'];
+
+function go(fn, reset = false) {
+  if (reset) { stack = [fn]; idx = 0; }
+  else { stack = stack.slice(0, idx + 1); stack.push(fn); idx = stack.length - 1; }
+  fn();
+}
+function back() { if (idx > 0) { idx--; stack[idx](); } }
+
+function showErr(msg) {
+  $('.overlay')?.remove();
+  const ov = document.createElement('div'); ov.className = 'overlay';
+  ov.innerHTML = `<div class="err-box"><div class="err-top">ПОМИЛКА</div><div class="err-msg">${msg}</div><button class="err-ok">ОК</button></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector('button').onclick = () => ov.remove();
+}
+
+function render(bodyHtml, opts = {}) {
+  clearTimeout(payTimer);
+  const { isHome = false, fwd = null } = opts;
+  const now = new Date();
+  $('#app').innerHTML = `
+    <div class="topbar">
+      <div class="clock"><small>${now.toLocaleDateString('uk', { day: 'numeric', month: 'long' })}</small><b>${now.toLocaleTimeString('uk', { hour: '2-digit', minute: '2-digit' })}</b></div>
+      <div class="logo-center" id="logoBtn"><div class="q-ring"></div><b>QIWI</b><span>KIBI · 2011</span></div>
+      <div class="lang-pill">УКРАЇНСЬКА</div>
+    </div>
+    <main>${bodyHtml}</main>
+    <div class="footer">
+      ${isHome
+        ? `<button class="nav-btn org" id="fInfo">ІНФОРМАЦІЯ</button>
+           <div class="counter-box" id="fCnt">${counter}</div>
+           <button class="nav-btn blu" id="fSup">ПІДТРИМКА</button>`
+        : `<button class="nav-btn org ${idx > 0 ? '' : 'hide'}" id="fBack">◀ НАЗАД</button>
+           <button class="nav-btn blu" id="fHome">НА ГОЛОВНУ</button>
+           <button class="nav-btn grn ${fwd ? '' : 'hide'}" id="fFwd">ВПЕРЕД ▶</button>`}
+    </div>`;
+
+  $('#logoBtn').onclick = () => {
+    clearTimeout(tapTimer); tapTimer = setTimeout(() => taps = 0, 1500);
+    if (++taps >= 5) { taps = 0; openService(); }
+  };
+  if ($('#fInfo')) $('#fInfo').onclick = () => go(() => openText('Інформація', 'Термінал QIWI KIBI 2011 · Комісія 0%* · Підтримка: 0 800 300 46 59'));
+  if ($('#fCnt')) $('#fCnt').onclick = () => { counter = (counter % 9) + 1; openHome(); };
+  if ($('#fSup')) $('#fSup').onclick = () => go(() => openText('Підтримка', '1. Оберіть послугу.<br>2. Введіть номер або рахунок.<br>3. Підтвердіть суму та оплатіть.'));
+  if ($('#fBack')) $('#fBack').onclick = back;
+  if ($('#fHome')) $('#fHome').onclick = () => go(openHome, true);
+  if ($('#fFwd')) $('#fFwd').onclick = () => { if (fwd) fwd(); };
+}
+
+function openHome() {
+  render(`
+    <div class="home-2011">
+      <div class="col-side">
+        <div class="svc-box"><small>Сервіс-центр</small><b>cm-t.kz</b><span>KIBI 2011 · 0%*</span></div>
+        <div class="bird-box" id="birdBtn"><div class="ny-text">З Новим<br>2012 роком!</div>${birdSvg}</div>
+      </div>
+      <div class="center-bars">
+        <button class="bar-btn blue" id="hPay"><span class="bar-ico">📱</span><span>Оплата послуг</span></button>
+        <button class="bar-btn orange" id="hInfo"><span class="bar-ico">ℹ</span><span>Інформація</span></button>
+        <button class="bar-btn cyan" id="hJkh"><span class="bar-ico">🏠</span><span>Оплата послуг ЖКГ</span></button>
+      </div>
+      <div class="col-side">
+        <div class="banner-card org" id="hOther"><b>ІНШІ ПОСЛУГИ</b><small>Ігри · Гаманці · Таксі</small></div>
+        <div class="banner-card blu" id="hBet"><b>БУКМЕКЕРИ</b><small>Швидке поповнення</small></div>
+        <div class="banner-card grn" id="hJkh2"><b>ЖКГ</b><small>Рахунки без черг</small></div>
+      </div>
+    </div>`, { isHome: true });
+
+  $('#birdBtn').onclick = () => { counter = (counter % 9) + 1; openHome(); };
+  $('#hPay').onclick = () => go(openCategories);
+  $('#hInfo').onclick = () => go(() => openText('Інформація', 'Класичний інтерфейс термінала QIWI KIBI 2011.'));
+  $('#hJkh').onclick = () => go(() => openProviders('Оплата послуг ЖКГ', jkhItems, false));
+  $('#hJkh2').onclick = () => go(() => openProviders('Оплата послуг ЖКГ', jkhItems, false));
+  $('#hOther').onclick = () => go(() => openProviders('Інші послуги', categories[7].items, false));
+  $('#hBet').onclick = () => go(() => openProviders('Букмекерські контори', categories[6].items, false));
+}
+
+function openCategories() {
+  render(`
+    <div class="hdr-bar"><div class="hdr-logo">QIWI</div><div class="hdr-title">Оберіть категорію послуг</div></div>
+    <div class="cat-grid">
+      ${categories.map((c, i) => `<button class="cat-tile ${c.cls}" data-ci="${i}"><span>${c.name}</span></button>`).join('')}
+    </div>`);
+  document.querySelectorAll('[data-ci]').forEach(b => {
+    const c = categories[+b.dataset.ci];
+    b.onclick = () => go(() => openProviders(c.name, c.items, c.phone));
+  });
+}
+
+function openProviders(title, items, isPhone) {
+  const palette = ['#e65100', '#0288d1', '#2e7d32', '#6a1b9a', '#c62828'];
+  render(`
+    <div class="hdr-bar"><div class="hdr-logo">QIWI</div><div class="hdr-title">${title}</div></div>
+    <div class="prov-grid">
+      ${items.map((name, i) => `<button class="prov-tile" data-p="${name}"><span class="prov-tag" style="background:${palette[i % palette.length]}">${name.slice(0, 4).toUpperCase()}</span><span>${name}</span></button>`).join('')}
+    </div>`);
+  document.querySelectorAll('[data-p]').forEach(b => {
+    b.onclick = () => go(() => openEnter(b.dataset.p, isPhone));
+  });
+}
+
+const fmtPhone = d => {
+  const s = (d + '         ').slice(0, 9);
+  return `+38 (0${s.slice(0, 2)}) ${s.slice(2, 5)}-${s.slice(5, 7)}-${s.slice(7)}`;
+};
+
+function openEnter(service, isPhone) {
+  num = ''; acc = '';
+  const next = () => {
+    const val = isPhone ? fmtPhone(num) : acc.trim();
+    if (isPhone ? num.length < 9 : val.length < 3) return showErr('Перевірте введений номер або рахунок.');
+    go(() => openConfirm(service, val));
+  };
+  render(`
+    <div class="enter-wrap">
+      <div class="enter-left">
+        <div class="enter-lbl">${isPhone ? 'Введіть номер телефону:' : 'Введіть номер рахунку:'}</div>
+        ${isPhone ? `<div class="disp" id="disp">${fmtPhone('')}</div>` : `<input class="disp" id="accInp" maxlength="20" placeholder="Номер рахунку">`}
+        <div class="enter-lbl" style="font-size:16px">Послуга: ${service} · Комісія: 0%</div>
+      </div>
+      <div class="pad">${[1,2,3,4,5,6,7,8,9,'C',0,'<'].map(k => `<button class="${k==='C'?'c':k==='<'?'b':''}" data-k="${k}">${k}</button>`).join('')}</div>
+    </div>`, { fwd: next });
+  document.querySelectorAll('[data-k]').forEach(b => {
+    b.onclick = () => {
+      const k = b.dataset.k;
+      if (isPhone) { num = k === 'C' ? '' : k === '<' ? num.slice(0, -1) : (num + k).slice(0, 9); $('#disp').textContent = fmtPhone(num); }
+      else { acc = k === 'C' ? '' : k === '<' ? acc.slice(0, -1) : (acc + k).slice(0, 20); $('#accInp').value = acc; }
+    };
+  });
+  if ($('#accInp')) $('#accInp').oninput = e => { acc = e.target.value; };
+}
+
+function openConfirm(service, val) {
+  render(`
+    <div class="enter-lbl">ПІДТВЕРДІТЬ НОМЕР</div>
+    <div class="disp" style="color:#c62828">${val}</div>
+    <div class="enter-lbl" style="font-size:18px;margin-top:8px">Послуга: ${service} · Натисніть «ВПЕРЕД»</div>`, { fwd: () => go(() => openAmount(service, val)) });
+}
+
+function openAmount(service, val) {
+  const payNow = s => {
+    const sum = Math.floor(s);
+    if (!sum || sum < 1 || sum > 100000) return showErr('Введіть суму від 1 до 100 000 грн.');
+    go(() => openReceipt(service, val, sum), true);
+  };
+  render(`
+    <div class="enter-lbl">${service}: ${val}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0">
+      ${[50,100,200,500].map(s => `<button class="nav-btn org" data-s="${s}">${s} грн</button>`).join('')}
+    </div>
+    <input class="disp" id="sumInp" type="number" inputmode="numeric" placeholder="Інша сума (грн)">`, { fwd: () => payNow(+$('#sumInp').value) });
+  document.querySelectorAll('[data-s]').forEach(b => { b.onclick = () => payNow(+b.dataset.s); });
+}
+
+function openReceipt(service, val, sum) {
+  const item = { no: Date.now() % 1e8, date: new Date().toLocaleString('uk'), service, val, sum };
+  hist.push(item); save('qiwi_2011_hist', hist);
+  render(`
+    <div class="receipt">
+      <b>QIWI KIBI · КВИТАНЦІЯ</b><br>--------------------------------<br>
+      Чек № ${item.no}<br>Дата: ${item.date}<br>Послуга: ${service}<br>Номер: ${val}<br>
+      <b>СУМА: ${sum} грн</b><br>Комісія: 0%<br>Дякуємо!
+    </div>`);
+  payTimer = setTimeout(() => go(openHome, true), 10000);
+}
+
+function openText(title, html) {
+  render(`
+    <div class="hdr-bar"><div class="hdr-logo">QIWI</div><div class="hdr-title">${title}</div></div>
+    <div class="disp" style="font-size:20px;line-height:1.5">${html}</div>`);
+}
+
+function openService() {
+  const total = hist.reduce((s, x) => s + x.sum, 0);
+  openText('Сервісне меню', `Каса: <b>${total} грн</b> · Чеків: <b>${hist.length}</b><br><br><button class="nav-btn org" id="clrBtn">Очистити чеки</button>`);
+  setTimeout(() => { if ($('#clrBtn')) $('#clrBtn').onclick = () => { hist = []; save('qiwi_2011_hist', hist); openService(); }; }, 0);
+}
+
+go(openHome, true);
+</script>
+</body>
+</html>
